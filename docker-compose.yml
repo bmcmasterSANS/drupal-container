@@ -11,7 +11,9 @@ services:
       DRUPAL_DATABASE_PORT: 3306
       DRUPAL_DATABASE_NAME: drupal
       DRUPAL_DATABASE_USERNAME: drupal
-      DRUPAL_DATABASE_PASSWORD: drupal
+      # Set a strong, non-default password per deployment (e.g. in a .env file
+      # or your shell environment). Compose refuses to start if it is unset.
+      DRUPAL_DATABASE_PASSWORD: ${DRUPAL_DATABASE_PASSWORD:?Set a strong, non-default DRUPAL_DATABASE_PASSWORD in your environment or .env file}
       # Generate a salt with: `php -r "echo bin2hex(random_bytes(25));"`
       DRUPAL_HASH_SALT: db0de8a1556aa5348f87cfc950cd2c9641713d46e9412c8b05
     ports:
@@ -29,6 +31,7 @@ services:
       MYSQL_RANDOM_ROOT_PASSWORD: 'yes'
       MYSQL_DATABASE: drupal
       MYSQL_USER: drupal
-      MYSQL_PASSWORD: drupal
-    ports:
-      - "3306:3306"
+      MYSQL_PASSWORD: ${DRUPAL_DATABASE_PASSWORD:?Set a strong, non-default DRUPAL_DATABASE_PASSWORD in your environment or .env file}
+    # The database is reached by the application over the internal Docker
+    # network via the hostname `drupal-mysql`; it is intentionally not
+    # published to the host to avoid exposing port 3306 on 0.0.0.0.
