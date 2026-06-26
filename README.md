@@ -17,9 +17,18 @@ Currently maintained versions include:
 
 ## Standalone Usage
 
-The easiest way to use this Docker image is to place the `docker-compose.yml` file included with this project in your Drupal site's root directory, then customize it to your liking, and run:
+The easiest way to use this Docker image is to place the `docker-compose.yml` file included with this project in your Drupal site's root directory, then customize it to your liking.
+
+Before starting the containers you must provide a strong, non-default database password. The compose file reads `DRUPAL_DATABASE_PASSWORD` from your environment (or a `.env` file) and refuses to start if it is unset. Copy `.env.example` to `.env` and set a strong value (for example, `openssl rand -hex 24`):
+
+    cp .env.example .env
+    # edit .env and set DRUPAL_DATABASE_PASSWORD to a strong, random value
+
+Then run:
 
     docker-compose up -d
+
+> Note: The MySQL container is reachable only over the internal Docker network (via the `drupal-mysql` hostname) and its port `3306` is intentionally **not** published to the host. If you need direct database access for debugging, add a `ports:` mapping bound to localhost (e.g. `"127.0.0.1:3306:3306"`) temporarily, and never expose it on a public interface.
 
 You should be able to access the Drupal site at `http://localhost/`, and if you're installing the first time, the Drupal installer UI should appear. Follow the directions and you'll end up with a brand new Drupal site!
 
