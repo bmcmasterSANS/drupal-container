@@ -25,6 +25,18 @@ DRUPAL_DOWNLOAD_IF_NOT_PRESENT=${DRUPAL_DOWNLOAD_IF_NOT_PRESENT:-true}
 # Allow container to skip composer install step by setting this to false.
 DRUPAL_RUN_COMPOSER_INSTALL=${DRUPAL_RUN_COMPOSER_INSTALL:-true}
 
+# Generate a unique, unpredictable hash salt at runtime if one was not
+# supplied. The hash salt is a per-site cryptographic secret (used for CSRF
+# tokens, one-time login / password-reset links, private key derivation, etc.)
+# and must never be a fixed value shared across deployments.
+if [ -z "${DRUPAL_HASH_SALT:-}" ]; then
+  DRUPAL_HASH_SALT="$(php -r 'echo bin2hex(random_bytes(32));')"
+  if [ -z "$DRUPAL_HASH_SALT" ]; then
+    echo "ERROR: failed to generate a hash salt; refusing to configure Drupal with an empty salt." >&2
+    exit 1
+  fi
+fi
+
 # Project directories.
 APACHE_DOCUMENT_ROOT=${APACHE_DOCUMENT_ROOT:-"/var/www/html"}
 DRUPAL_PROJECT_ROOT=${DRUPAL_PROJECT_ROOT:-$APACHE_DOCUMENT_ROOT}
